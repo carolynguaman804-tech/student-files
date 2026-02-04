@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生成绩管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>📚 成绩管理</h2>
+        </div>
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <span class="icon">📊</span>
+                <span>仪表盘</span>
+            </a>
+            <a href="#" class="nav-item" data-page="grades">
+                <span class="icon">📝</span>
+                <span>成绩录入</span>
+            </a>
+            <a href="#" class="nav-item" data-page="students">
+                <span class="icon">👥</span>
+                <span>学生管理</span>
+            </a>
+            <a href="#" class="nav-item" data-page="exams">
+                <span class="icon">📋</span>
+                <span>考试管理</span>
+            </a>
+            <a href="#" class="nav-item" data-page="subjects">
+                <span class="icon">📚</span>
+                <span>科目管理</span>
+            </a>
+            <a href="#" class="nav-item" data-page="classes">
+                <span class="icon">🏫</span>
+                <span>班级管理</span>
+            </a>
+            <a href="#" class="nav-item" data-page="statistics">
+                <span class="icon">📈</span>
+                <span>统计分析</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部栏 -->
+        <header class="top-bar">
+            <div class="search-box">
+                <input type="text" placeholder="搜索学生、成绩..." id="globalSearch">
+                <button class="btn-search">🔍</button>
+            </div>
+            <div class="user-info">
+                <span class="user-name">管理员</span>
+                <div class="user-avatar">👤</div>
+            </div>
+        </header>
+
+        <!-- 页面容器 -->
+        <div class="page-container">
+            <!-- 仪表盘页面 -->
+            <div id="dashboard-page" class="page active">
+                <h1 class="page-title">仪表盘</h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">👥</div>
+                        <div class="stat-info">
+                            <div class="stat-label">学生总数</div>
+                            <div class="stat-value" id="totalStudents">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">📝</div>
+                        <div class="stat-info">
+                            <div class="stat-label">成绩记录</div>
+                            <div class="stat-value" id="totalGrades">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">📋</div>
+                        <div class="stat-info">
+                            <div class="stat-label">考试场次</div>
+                            <div class="stat-value" id="totalExams">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">📚</div>
+                        <div class="stat-info">
+                            <div class="stat-label">科目数量</div>
+                            <div class="stat-value" id="totalSubjects">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="recent-grades">
+                        <h2>最近录入的成绩</h2>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>学生</th>
+                                        <th>科目</th>
+                                        <th>考试</th>
+                                        <th>分数</th>
+                                        <th>等级</th>
+                                        <th>录入时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentGradesTable">
+                                    <tr>
+                                        <td colspan="6" class="no-data">暂无数据</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 成绩录入页面 -->
+            <div id="grades-page" class="page">
+                <h1 class="page-title">成绩录入</h1>
+                
+                <div class="content-grid">
+                    <div class="form-panel">
+                        <h2>录入成绩</h2>
+                        <form id="gradeForm" class="data-form">
+                            <div class="form-group">
+                                <label>学生 *</label>
+                                <select id="gradeStudentId" required>
+                                    <option value="">选择学生</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>考试 *</label>
+                                <select id="gradeExamId" required>
+                                    <option value="">选择考试</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>科目 *</label>
+                                <select id="gradeSubjectId" required>
+                                    <option value="">选择科目</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>分数 *</label>
+                                    <input type="number" id="gradeScore" min="0" max="150" step="0.5" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>满分</label>
+                                    <input type="number" id="gradeFullScore" value="100" min="0" max="150">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>备注</label>
+                                <textarea id="gradeRemarks" rows="3"></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">提交成绩</button>
+                                <button type="button" class="btn btn-secondary" onclick="clearGradeForm()">清空</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="list-panel">
+                        <div class="panel-header">
+                            <h2>成绩列表</h2>
+                            <div class="filter-group">
+                                <select id="filterExam" onchange="loadGrades()">
+                                    <option value="">全部考试</option>
+                                </select>
+                                <select id="filterSubject" onchange="loadGrades()">
+                                    <option value="">全部科目</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>学生</th>
+                                        <th>科目</th>
+                                        <th>考试</th>
+                                        <th>分数</th>
+                                        <th>等级</th>
+                                        <th>班级排名</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gradesTable">
+                                    <tr>
+                                        <td colspan="7" class="no-data">暂无数据</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="gradesPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学生管理页面 -->
+            <div id="students-page" class="page">
+                <h1 class="page-title">学生管理</h1>
+                
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="showStudentModal()">➕ 添加学生</button>
+                </div>
+
+                <!-- 搜索筛选栏 -->
+                <div class="search-filter-bar">
+                    <input type="text" id="searchStudentName" placeholder="搜索学生姓名..." onkeyup="searchStudents()">
+                    <input type="text" id="searchStudentId" placeholder="搜索学号..." onkeyup="searchStudents()">
+                    <select id="filterClass" onchange="searchStudents()">
+                        <option value="">全部班级</option>
+                    </select>
+                    <select id="filterStatus" onchange="searchStudents()">
+                        <option value="">全部状态</option>
+                        <option value="active">在读</option>
+                        <option value="graduated">已毕业</option>
+                        <option value="transferred">已转学</option>
+                        <option value="suspended">休学</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="clearSearch()">清空筛选</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>学号</th>
+                                <th>姓名</th>
+                                <th>性别</th>
+                                <th>班级</th>
+                                <th>年级</th>
+                                <th>联系电话</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTable">
+                            <tr>
+                                <td colspan="8" class="no-data">暂无数据</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="studentsPagination"></div>
+            </div>
+
+            <!-- 考试管理页面 -->
+            <div id="exams-page" class="page">
+                <h1 class="page-title">考试管理</h1>
+                
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="showExamModal()">➕ 创建考试</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>考试名称</th>
+                                <th>类型</th>
+                                <th>学年</th>
+                                <th>学期</th>
+                                <th>考试日期</th>
+                                <th>年级</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="examsTable">
+                            <tr>
+                                <td colspan="8" class="no-data">暂无数据</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 科目管理页面 -->
+            <div id="subjects-page" class="page">
+                <h1 class="page-title">科目管理</h1>
+                
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="showSubjectModal()">➕ 添加科目</button>
+                </div>
+
+                <div class="subjects-grid" id="subjectsGrid">
+                    <!-- 科目卡片将在这里动态生成 -->
+                </div>
+            </div>
+
+            <!-- 班级管理页面 -->
+            <div id="classes-page" class="page">
+                <h1 class="page-title">班级管理</h1>
+                
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="showClassModal()">➕ 创建班级</button>
+                </div>
+
+                <div class="classes-grid" id="classesGrid">
+                    <!-- 班级卡片将在这里动态生成 -->
+                </div>
+            </div>
+
+            <!-- 统计分析页面 -->
+            <div id="statistics-page" class="page">
+                <h1 class="page-title">统计分析</h1>
+                <div class="stats-content">
+                    <p class="coming-soon">📊 统计分析功能开发中...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 模态框容器 -->
+    <div id="modalContainer">
+        <!-- 学生模态框 -->
+        <div id="studentModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="studentModalTitle">添加学生</h2>
+                    <button class="modal-close" onclick="closeStudentModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="studentForm" class="data-form">
+                        <input type="hidden" id="studentEditId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>学号 *</label>
+                                <input type="text" id="studentFormId" required placeholder="例如: 2024001">
+                            </div>
+                            <div class="form-group">
+                                <label>姓名 *</label>
+                                <input type="text" id="studentFormName" required placeholder="学生姓名">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>性别</label>
+                                <select id="studentFormGender">
+                                    <option value="">选择性别</option>
+                                    <option value="male">男</option>
+                                    <option value="female">女</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>出生日期</label>
+                                <input type="date" id="studentFormBirthDate">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>班级名称</label>
+                                <input type="text" id="studentFormClassName" placeholder="例如: 一年级1班">
+                            </div>
+                            <div class="form-group">
+                                <label>年级</label>
+                                <input type="number" id="studentFormGradeLevel" min="1" max="12" placeholder="1-12">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>联系电话</label>
+                                <input type="tel" id="studentFormPhone" placeholder="学生电话">
+                            </div>
+                            <div class="form-group">
+                                <label>邮箱</label>
+                                <input type="email" id="studentFormEmail" placeholder="学生邮箱">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>家长姓名</label>
+                            <input type="text" id="studentFormParentName" placeholder="家长姓名">
+                        </div>
+                        <div class="form-group">
+                            <label>家长电话</label>
+                            <input type="tel" id="studentFormParentPhone" placeholder="家长联系电话">
+                        </div>
+                        <div class="form-group">
+                            <label>地址</label>
+                            <textarea id="studentFormAddress" rows="2" placeholder="家庭住址"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>状态</label>
+                            <select id="studentFormStatus">
+                                <option value="active">在读</option>
+                                <option value="graduated">已毕业</option>
+                                <option value="transferred">已转学</option>
+                                <option value="suspended">休学</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeStudentModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveStudent()">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 考试模态框 -->
+        <div id="examModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="examModalTitle">创建考试</h2>
+                    <button class="modal-close" onclick="closeExamModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="examForm" class="data-form">
+                        <input type="hidden" id="examEditId">
+                        <div class="form-group">
+                            <label>考试名称 *</label>
+                            <input type="text" id="examFormName" required placeholder="例如: 2024年春季期中考试">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>考试类型 *</label>
+                                <select id="examFormType" required>
+                                    <option value="">选择类型</option>
+                                    <option value="midterm">期中考试</option>
+                                    <option value="final">期末考试</option>
+                                    <option value="monthly">月考</option>
+                                    <option value="quiz">小测验</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>考试日期</label>
+                                <input type="date" id="examFormDate">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>学年</label>
+                                <input type="text" id="examFormYear" placeholder="例如: 2023-2024">
+                            </div>
+                            <div class="form-group">
+                                <label>学期</label>
+                                <select id="examFormSemester">
+                                    <option value="">选择学期</option>
+                                    <option value="first">第一学期</option>
+                                    <option value="second">第二学期</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>年级</label>
+                            <input type="number" id="examFormGradeLevel" min="1" max="12" placeholder="适用年级">
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea id="examFormDescription" rows="3" placeholder="考试说明"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeExamModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveExam()">创建</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 科目模态框 -->
+        <div id="subjectModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="subjectModalTitle">添加科目</h2>
+                    <button class="modal-close" onclick="closeSubjectModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="subjectForm" class="data-form">
+                        <input type="hidden" id="subjectEditId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>科目代码 *</label>
+                                <input type="text" id="subjectFormCode" required placeholder="例如: MATH">
+                            </div>
+                            <div class="form-group">
+                                <label>科目名称 *</label>
+                                <input type="text" id="subjectFormName" required placeholder="例如: 数学">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>科目类别</label>
+                            <input type="text" id="subjectFormCategory" placeholder="例如: 主科">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>满分 *</label>
+                                <input type="number" id="subjectFormFullScore" value="100" required min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>及格分 *</label>
+                                <input type="number" id="subjectFormPassScore" value="60" required min="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>学分</label>
+                            <input type="number" id="subjectFormCredit" step="0.5" min="0" placeholder="学分">
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea id="subjectFormDescription" rows="3" placeholder="科目描述"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeSubjectModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveSubject()">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 班级模态框 -->
+        <div id="classModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="classModalTitle">创建班级</h2>
+                    <button class="modal-close" onclick="closeClassModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="classForm" class="data-form">
+                        <input type="hidden" id="classEditId">
+                        <div class="form-group">
+                            <label>班级名称 *</label>
+                            <input type="text" id="classFormName" required placeholder="例如: 一年级1班">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>年级 *</label>
+                                <input type="number" id="classFormGradeLevel" required min="1" max="12" placeholder="1-12">
+                            </div>
+                            <div class="form-group">
+                                <label>学年</label>
+                                <input type="text" id="classFormYear" placeholder="例如: 2023-2024">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea id="classFormDescription" rows="3" placeholder="班级描述"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeClassModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveClass()">创建</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知容器 -->
+    <div id="notificationContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+
+
+
+
+
